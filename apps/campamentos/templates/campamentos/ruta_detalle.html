@@ -1,0 +1,42 @@
+{% extends "campamentos/rutas.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  {{ block.super }}
+  {% if permisos_rutas.eliminar_rutas %}
+    <script defer src="{% static 'js/confirmar-borrado.js' %}"></script>
+  {% endif %}
+{% endblock %}
+
+{% block acciones_cabecera %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'campamentos:rutas' %}">Volver a rutas</a>
+    {% if user.is_superuser %}
+      <a class="btn btn-akela" href="{% url 'campamentos:ruta_editar' ruta_individual.pk %}">Editar ruta</a>
+    {% endif %}
+    {% if permisos_rutas.eliminar_rutas %}
+      <button type="button" class="btn btn-outline-danger"
+              data-confirmar-borrado="confirmar-ruta-{{ ruta_individual.pk }}" aria-haspopup="dialog">Eliminar ruta</button>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block contenido_gestion %}
+  {{ block.super }}
+  {% if permisos_rutas.eliminar_rutas %}
+    <dialog id="confirmar-ruta-{{ ruta_individual.pk }}" class="rounded border bg-body text-body shadow p-4"
+            aria-labelledby="titulo-confirmar-ruta">
+      <h2 id="titulo-confirmar-ruta" class="h5">Eliminar ruta</h2>
+      <p>¿Seguro que quieres eliminar <strong>{{ ruta_individual.nombre }}</strong>?</p>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="dialog">
+          <button type="submit" class="btn btn-outline-secondary" autofocus>Cancelar</button>
+        </form>
+        <form method="post" action="{% url 'campamentos:ruta_eliminar' ruta_individual.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Eliminar ruta</button>
+        </form>
+      </div>
+    </dialog>
+  {% endif %}
+{% endblock %}

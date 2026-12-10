@@ -1,0 +1,31 @@
+{% extends "header.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  <script defer src="{% static 'js/akela.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <section class="inicio-bienvenida text-white p-4 p-md-5 mb-4" aria-labelledby="inicio-titulo">
+    <h1 class="display-5 fw-bold cascadiaCode" id="inicio-titulo">Bienvenido a Akela</h1>
+    {% if subtitulo %}<p class="mb-2">{{ subtitulo }}</p>{% endif %}
+    <p class="lead mb-0" id="slogan">Cada reunión es una oportunidad para crecer</p>
+  </section>
+  <div class="inicio-secciones">
+    {% for seccion in secciones_navegacion %}
+      <section class="card gestion-card inicio-seccion inicio-seccion-{{ seccion.codigo }}"
+               aria-labelledby="inicio-{{ seccion.codigo }}">
+        <div class="card-body">
+          <h2 class="h5 mb-0" id="inicio-{{ seccion.codigo }}">{{ seccion.titulo }}</h2>
+        </div>
+        <ul class="list-unstyled mb-0">
+          {% for enlace in seccion.enlaces %}
+            <li><a href="{{ enlace.url }}">{{ enlace.titulo }} <span aria-hidden="true">→</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

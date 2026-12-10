@@ -1,0 +1,24 @@
+{% extends "gestion.html" %}
+
+{% block ancho_gestion %}gestion-formulario{% endblock %}
+
+{% block acciones_cabecera %}
+  {% if user.is_superuser %}
+    <a href="{% url 'usuario:perfil_editar' %}" class="btn btn-akela">Editar perfil</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido_gestion %}
+  <div class="card gestion-card">
+    <dl class="card-body p-3 p-md-4 perfil-datos mb-0">
+      <div><dt>Usuario</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>Nombre</dt><dd>{{ user.first_name|default:"—" }}</dd></div>
+      <div><dt>Apellidos</dt><dd>{{ user.last_name|default:"—" }}</dd></div>
+      <div><dt>Correo electrónico</dt><dd>{{ user.email|default:"—" }}</dd></div>
+      <div><dt>Rol</dt><dd>{% if user.is_superuser %}Admin{% else %}{{ perfil.get_rol_display|default:"Responsable" }}{% endif %}</dd></div>
+      <div><dt>Grupo</dt><dd>{{ perfil.grupo|default:"Pendiente de asignar" }}</dd></div>
+      <div><dt>Rama</dt><dd>{{ perfil.rama|default:"Pendiente de asignar" }}</dd></div>
+      <div><dt>Fecha de alta</dt><dd>{% if perfil %}{{ perfil.reg_date|date:"d/m/Y" }}{% else %}{{ user.date_joined|date:"d/m/Y" }}{% endif %}</dd></div>
+    </dl>
+  </div>
+{% endblock %}

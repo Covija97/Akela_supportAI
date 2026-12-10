@@ -1,0 +1,52 @@
+<section class="documento-seccion" data-dia="{{ dia.indice }}">
+  <div class="documento-titulo d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h3 class="h6 mb-0" data-titulo-dia>Día {{ dia.numero }}</h3>
+    <label class="d-flex flex-wrap align-items-center gap-2 mb-0">
+      Fecha y hora de inicio
+      {% if dia.indice or plantilla %}
+        <input class="form-control form-control-sm w-auto" type="datetime-local"
+               value="{{ dia.inicio }}" data-inicio-dia required>
+      {% else %}
+        {{ form.fecha_hora }}
+      {% endif %}
+    </label>
+    {% if dia.indice or plantilla %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-quitar-dia hidden>Quitar día vacío</button>
+    {% endif %}
+  </div>
+  {% if not dia.indice and not plantilla %}{{ form.fecha_hora.errors }}{% endif %}
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Secuencia de actividades">
+    <table class="documento-tabla">
+      <thead>
+        <tr>
+          <th scope="col">Orden</th>
+          <th scope="col">Inicio</th>
+          <th scope="col">Duración</th>
+          <th scope="col">Actividad</th>
+          <th scope="col">Encargado</th>
+          <th scope="col" class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody data-filas>
+        {% for actividad in dia.actividades %}
+          {% include "programacion_documento_fila.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="p-3">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-agregar>Añadir actividad</button>
+    {% if catalogo_disponible %}
+      <div class="documento-catalogo mt-3">
+        <label class="form-label fw-semibold small mb-1">
+          Buscar en Actividades
+          <input type="search" class="form-control form-control-sm mt-1" data-buscar-actividad
+                 placeholder="Nombre o descripción" autocomplete="off">
+        </label>
+        <p class="form-text mb-1" role="status" data-estado-catalogo></p>
+        <ul class="list-group mb-2" data-resultados-catalogo></ul>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-mas-actividades hidden>Ver más</button>
+      </div>
+    {% endif %}
+  </div>
+</section>

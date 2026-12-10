@@ -1,0 +1,10 @@
+{% extends "header.html" %}
+
+{% block content %}
+<section class="container py-4 py-lg-5">
+  {% for message in messages %}
+    <p class="alert alert-success" role="status">{{ message }}</p>
+  {% endfor %}
+  {% block gestion_usuarios %}{% endblock %}
+</section>
+{% endblock %}

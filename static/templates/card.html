@@ -1,0 +1,22 @@
+{% extends "header.html" %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="card gestion-card">
+    <div class="card-header gestion-cabecera d-flex flex-wrap gap-3 justify-content-between align-items-center">
+      <h1 class="h3 mb-0">{{ page_name }} {{ object }}</h1>
+      {% if url_create %}
+      <a href="{% url url_create %}" class="btn btn-akela">Añadir</a>
+      {% endif %}
+    </div>
+    
+    {% block card_content %}
+    {% endblock card_content %}
+    
+    {% block actividades_card_content %}
+    {% endblock actividades_card_content %}
+    
+  </div>
+</div>
+{% endblock content %}
+

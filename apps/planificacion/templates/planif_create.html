@@ -1,0 +1,27 @@
+{% extends "gestion.html" %}
+{% load i18n %}
+
+{% block ancho_gestion %}gestion-formulario{% endblock %}
+
+{% block contenido_gestion %}
+  <div class="card gestion-card">
+    <form method="post">
+      {% csrf_token %}
+      {% language 'es' %}
+        <div class="card-body p-3 p-md-4">
+          {{ form.non_field_errors }}
+          {% block campos_catalogo %}
+            <div class="gestion-campos">{{ form.nombre.as_field_group }}</div>
+          {% endblock %}
+          {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        </div>
+
+      {% endlanguage %}
+
+      <div class="card-body border-top p-3 p-md-4 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-akela">{{ texto_guardar }}</button>
+        <a href="{{ view.success_url }}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

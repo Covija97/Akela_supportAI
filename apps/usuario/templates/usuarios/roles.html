@@ -1,0 +1,44 @@
+{% extends "gestion.html" %}
+
+{% block ancho_gestion %}gestion-formulario{% endblock %}
+
+{% block contenido_gestion %}
+  <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Roles de usuario">
+    {% for valor, nombre in roles %}
+      <a class="btn {% if valor == rol_actual %}btn-akela{% else %}btn-outline-secondary{% endif %}"
+         href="{% url 'usuario:roles_editar' valor %}"{% if valor == rol_actual %} aria-current="page"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+  <div class="card gestion-card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card-body p-3 p-md-4">
+        <h2 class="h5 mb-2">Permisos de {{ rol_actual.label }}</h2>
+        <p class="text-body-secondary mb-0">Se aplican a todas las cuentas con este rol. La gestión de usuarios, grupos y roles está reservada a Admin.</p>
+        {{ form.non_field_errors }}
+      </div>
+      {% for seccion, campos in form.secciones_visibles %}
+        <div class="card-body border-top p-3 p-md-4">
+          <fieldset>
+            <legend class="h6 mb-3">{{ seccion }}</legend>
+            {% if seccion == "Programaciones" %}
+              <div class="gestion-campos mb-3">
+                {{ form.alcance_programaciones.as_field_group }}
+                <p class="form-text mb-0">«Ver rama» muestra solo la rama del usuario dentro de su grupo.</p>
+              </div>
+            {% endif %}
+            {% for campo in campos %}
+              <div class="d-flex gap-2 align-items-baseline mb-2">
+                {{ campo }} {{ campo.label_tag }}
+              </div>
+              {% if campo.errors %}<div class="text-danger">{{ campo.errors }}</div>{% endif %}
+            {% endfor %}
+          </fieldset>
+        </div>
+      {% endfor %}
+      <div class="card-body border-top p-3 p-md-4">
+        <button class="btn btn-akela" type="submit">Guardar permisos</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

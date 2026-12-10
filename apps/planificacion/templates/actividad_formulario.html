@@ -1,0 +1,35 @@
+{% extends "planif_create.html" %}
+
+{% block campos_catalogo %}
+  <fieldset class="gestion-campos">
+    <legend class="h5 mb-3">Datos de la actividad</legend>
+    <div class="row g-3">
+      <div class="col-md-8">
+        {{ form.nombre.label_tag }}
+        {{ form.nombre }}
+        {{ form.nombre.errors }}
+      </div>
+      <div class="col-md-4">
+        {{ form.duracion.label_tag }}
+        {{ form.duracion }}
+        {{ form.duracion.errors }}
+        {% if form.duracion.help_text %}
+          <div class="helptext mt-1" id="{{ form.duracion.auto_id }}_helptext">{{ form.duracion.help_text }}</div>
+        {% endif %}
+      </div>
+      <div class="col-12">{{ form.descripcion.as_field_group }}</div>
+    </div>
+  </fieldset>
+  <div class="gestion-campos border-top pt-3 mt-4">
+    {{ form.materiales.as_field_group }}
+  </div>
+  <fieldset class="gestion-campos border-top pt-3 mt-4">
+    <legend class="h5 mb-2">Objetivos asociados</legend>
+    {{ form.objetivo.errors }}
+    {% if form.objetivo.field.queryset.exists %}
+      <div class="catalogo-objetivos">{{ form.objetivo }}</div>
+    {% else %}
+      <p class="mb-0 text-body-secondary">Todavía no hay objetivos en el catálogo.</p>
+    {% endif %}
+  </fieldset>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "campamentos/lugares.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  {{ block.super }}
+  {% if puede_eliminar_lugar %}
+    <script defer src="{% static 'js/confirmar-borrado.js' %}"></script>
+  {% endif %}
+{% endblock %}
+
+{% block acciones_cabecera %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'campamentos:lugares' %}">Volver a lugares</a>
+    {% if puede_eliminar_lugar %}
+      <button type="button" class="btn btn-outline-danger"
+              data-confirmar-borrado="confirmar-lugar" aria-haspopup="dialog">Eliminar lugar</button>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block ficha_lugar_secciones %}
+  {% if puede_eliminar_lugar %}
+    <dialog id="confirmar-lugar" class="rounded border bg-body text-body shadow p-4"
+            aria-labelledby="titulo-confirmar-lugar">
+      <h2 id="titulo-confirmar-lugar" class="h5">Eliminar lugar</h2>
+      <p>¿Seguro que quieres eliminar <strong>{{ lugar_individual.nombre }}</strong> y todas sus fotos?</p>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="dialog">
+          <button type="submit" class="btn btn-outline-secondary" autofocus>Cancelar</button>
+        </form>
+        <form method="post" action="{% url 'campamentos:lugar_eliminar' lugar_individual.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Eliminar lugar</button>
+        </form>
+      </div>
+    </dialog>
+  {% endif %}
+  <div class="row g-3 mt-2">
+    <div class="col-lg-7">
+      <section class="card gestion-card" id="fotos" aria-labelledby="titulo-fotos-lugar">
+        <div class="card-body">
+          <h2 class="h5" id="titulo-fotos-lugar">Fotos del lugar</h2>
+          {% if fotos %}
+            <div class="row g-3">
+              {% for foto in fotos %}
+                <div class="col-sm-6">
+                  {% url 'campamentos:lugar_foto' lugar_individual.pk foto.pk as foto_url %}
+                  <figure class="mb-0">
+                    <a href="{{ foto_url }}">
+                      <img class="img-fluid rounded" src="{{ foto_url }}" loading="lazy"
+                           alt="{{ foto.descripcion|default:lugar_individual.nombre }}">
+                    </a>
+                    {% if foto.descripcion %}<figcaption class="small mt-1">{{ foto.descripcion }}</figcaption>{% endif %}
+                  </figure>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-body-secondary">Todavía no hay fotos.</p>
+          {% endif %}
+          {% if form_foto %}
+            <form method="post" enctype="multipart/form-data" action="{% url 'campamentos:lugar_detalle' lugar_individual.pk %}#fotos" class="border-top mt-3 pt-3">
+              {% csrf_token %}
+              <p class="small text-body-secondary">JPG, PNG o WebP de hasta 10 MB.</p>
+              {{ form_foto.non_field_errors }}
+              {% for campo in form_foto %}
+                <div class="mb-3">{{ campo.as_field_group }}</div>
+              {% endfor %}
+              <button type="submit" class="btn btn-akela">Añadir foto</button>
+            </form>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <section class="card gestion-card" aria-labelledby="titulo-rutas-cercanas">
+        <div class="card-body">
+          <h2 class="h5" id="titulo-rutas-cercanas">Rutas cercanas</h2>
+          {% if rutas_cercanas %}
+            <p class="small text-body-secondary mb-1">Distancia aproximada en línea recta al trazado.</p>
+            <ul class="mb-0 ps-3">
+              {% for ruta, distancia in rutas_cercanas %}
+                <li>
+                  <a href="{% url 'campamentos:ruta_detalle' ruta.pk %}">{{ ruta.nombre }}</a>
+                  <span class="small text-body-secondary">· {{ distancia|floatformat:1 }} km</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-body-secondary mb-0">No hay rutas registradas a {{ radio_rutas_cercanas }} km o menos.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}

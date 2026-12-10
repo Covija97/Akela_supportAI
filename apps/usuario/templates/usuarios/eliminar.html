@@ -1,0 +1,18 @@
+{% extends "usuarios/base.html" %}
+
+{% block gestion_usuarios %}
+<div class="gestion-formulario">
+  <a class="d-inline-block mb-3" href="{% url 'usuario:usuario_editar' cuenta.pk %}">← Editar usuario</a>
+  <div class="card gestion-card border-danger-subtle">
+    <div class="card-body p-3 p-md-4">
+      <h1 class="h3">Eliminar usuario</h1>
+      <p>Se eliminará la cuenta de <strong>{{ cuenta.username }}</strong> y su perfil.</p>
+      <form method="post" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Eliminar cuenta</button>
+        <a class="btn btn-outline-secondary" href="{% url 'usuario:usuario_editar' cuenta.pk %}">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

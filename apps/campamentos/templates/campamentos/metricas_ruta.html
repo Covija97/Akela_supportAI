@@ -1,0 +1,10 @@
+<dl class="d-flex flex-wrap gap-3 small mb-2" data-metricas-ruta>
+  <div><dt>Distancia</dt><dd class="mb-0" data-distancia>—</dd></div>
+  <div><dt>Altitud mín. / máx.</dt><dd class="mb-0" data-altitud>—</dd></div>
+  <div><dt>Desnivel positivo</dt><dd class="mb-0" data-desnivel>—</dd></div>
+</dl>
+<p class="small text-body-secondary mb-2" data-estado-relieve role="status" hidden></p>
+<details class="mb-2" data-perfil-alturas hidden{% if ruta_individual %} open{% endif %}>
+  <summary>Perfil de alturas</summary>
+  <canvas class="rutas-grafica" role="img" aria-label="Altitud en metros a lo largo de la distancia de la ruta"></canvas>
+</details>

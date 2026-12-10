@@ -1,0 +1,6 @@
+{% extends "listado.html" %}
+
+{% block columnas %}<th scope="col">Encabezado</th>{% endblock %}
+{% block celdas %}<th scope="row">{{ registro.nombre }}</th>{% endblock %}
+{% block total_columnas %}2{% endblock %}
+{% block sin_resultados %}Todavía no hay encabezados guardados.{% endblock %}

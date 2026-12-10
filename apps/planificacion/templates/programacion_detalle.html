@@ -1,0 +1,121 @@
+{% extends "gestion.html" %}
+{% load i18n static %}
+
+{% block acciones_cabecera %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'planificacion:programaciones' %}">Volver a programaciones</a>
+    <a class="btn btn-outline-secondary" href="{% url 'planificacion:programacion_pdf_vista_previa' object.pk %}">Ver PDF</a>
+    {% if puede_editar %}
+      <a class="btn btn-akela" href="{% url 'planificacion:programacion_editar' object.pk %}">Editar programación</a>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block contenido_gestion %}
+{% language "es" %}
+  <div class="programacion-lectura"{% if color_documento %} style="--documento-rama: {{ color_documento }}"{% endif %}>
+    <div class="programacion-lectura-hoja">
+      <section class="programacion-lectura-datos mb-4" aria-labelledby="datos-programacion">
+        <header class="programacion-lectura-resumen">
+          <div>
+            <h2 class="h4 mb-1 text-break" id="datos-programacion">{{ object.grupo }}</h2>
+            <p class="mb-0 fw-semibold">{{ object.rama }}</p>
+          </div>
+          {% if object.grupo.logo_estatico %}
+            <div class="documento-marco-logo">
+              <img src="{% static object.grupo.logo_estatico %}" alt="Logo de {{ object.grupo }}" width="96" height="96">
+            </div>
+          {% endif %}
+        </header>
+        <dl class="programacion-lectura-datos-grid mb-0">
+          <div>
+            <dt>Fecha</dt>
+            <dd>{{ primera_fecha|date:"d/m/Y" }}{% if primera_fecha.date != ultima_fecha.date %} – {{ ultima_fecha|date:"d/m/Y" }}{% endif %}</dd>
+          </div>
+          <div><dt>Lugar</dt><dd>{{ object.lugar }}</dd></div>
+          <div><dt>Educandos</dt><dd>{{ object.n_educandos }}</dd></div>
+        </dl>
+        {% if object.responsables_asistentes %}
+          <div class="programacion-lectura-asistentes">
+            <h3 class="h6 mb-2">Responsables asistentes</h3>
+            <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+              {% for responsable in object.responsables_asistentes %}
+                <li class="rounded-pill px-3 py-1">{{ responsable }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="horario-programacion">
+        <h2 class="h5 mb-3" id="horario-programacion">Horario</h2>
+        {% for dia in dias_programacion %}
+          <div class="programacion-lectura-horario mb-3">
+            <table class="programacion-lectura-tabla">
+              <caption>Día {{ dia.numero }}{% if dia.inicio %} · {{ dia.inicio|date:"l j \d\e F" }}{% endif %}</caption>
+              <thead>
+                <tr><th scope="col">Hora</th><th scope="col">Actividad</th><th scope="col">Encargado</th></tr>
+              </thead>
+              <tbody>
+                {% for ficha in dia.fichas %}
+                  <tr>
+                    <td class="text-nowrap">{% include "programacion_hora_actividad.html" %}</td>
+                    <th scope="row"><a href="#actividad-{{ ficha.actividad.pk }}">{{ ficha.actividad.nombre }}</a></th>
+                    <td>{{ ficha.actividad.encargado|default:"—" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="3" class="text-body-secondary">No hay actividades guardadas para este día.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    {% if tiene_actividades %}
+    <section class="mt-4" aria-labelledby="fichas-programacion">
+      <h2 class="h5 mb-3 programacion-lectura-hoja" id="fichas-programacion">Fichas de actividades</h2>
+      {% for dia in dias_programacion %}
+        {% for ficha in dia.fichas %}
+          <article class="mb-3 programacion-lectura-actividad" id="actividad-{{ ficha.actividad.pk }}">
+            <div class="programacion-lectura-contenido">
+              <div class="programacion-lectura-ficha">
+                <header class="programacion-lectura-ficha-cabecera">
+                  <div>
+                    <h3 class="h5 mb-0 text-break">{{ ficha.actividad.nombre }}</h3>
+                    {% if ficha.actividad.encargado %}
+                      <p class="small text-body-secondary mb-0 mt-1 text-break">{{ ficha.actividad.encargado }}</p>
+                    {% endif %}
+                  </div>
+                  <div class="programacion-lectura-hora">
+                    {% include "programacion_hora_actividad.html" %}
+                    <span class="d-block small fw-normal">Duración {{ ficha.duracion }}</span>
+                  </div>
+                </header>
+                <div class="programacion-lectura-ficha-campo">
+                  <h4 class="h6 mb-2">Desarrollo</h4>
+                  <p class="mb-0 text-break">{{ ficha.actividad.description|default:"—"|linebreaksbr }}</p>
+                </div>
+                <div class="programacion-lectura-ficha-campo">
+                  <h4 class="h6 mb-2">Materiales</h4>
+                  <p class="mb-0 text-break">{{ ficha.actividad.materiales|default:"—"|linebreaksbr }}</p>
+                </div>
+              </div>
+            </div>
+            <aside class="programacion-lectura-comentarios" aria-labelledby="comentarios-actividad-{{ ficha.actividad.pk }}">
+              <div class="card gestion-card">
+                <div class="card-body p-3">
+                  <h4 class="h6" id="comentarios-actividad-{{ ficha.actividad.pk }}">Comentarios</h4>
+                  {% include "programacion_comentarios.html" %}
+                </div>
+              </div>
+            </aside>
+          </article>
+        {% endfor %}
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+{% endlanguage %}
+{% endblock %}

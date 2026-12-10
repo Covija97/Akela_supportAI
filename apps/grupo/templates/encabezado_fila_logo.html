@@ -1,0 +1,21 @@
+<div class="border rounded-3 p-3 encabezado-fila" data-fila-logo>
+  {% for campo in logo.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
+  {{ logo.non_field_errors }}
+  <div class="row g-2 align-items-start">
+    <div class="col-md-5">
+      {% if logo.instance.pk %}
+        <a class="small d-inline-block mb-1" data-logo-existente href="{% url 'grupo:encabezado_logo' logo.instance.pk %}">Ver logo actual</a>
+      {% endif %}
+      {{ logo.imagen.as_field_group }}
+    </div>
+    <div class="col-md-4">{{ logo.descripcion.as_field_group }}</div>
+    <div class="col-md-3">
+      <label for="{{ logo.ORDER.id_for_label }}">Posición</label>
+      {{ logo.ORDER }}{{ logo.ORDER.errors }}
+    </div>
+  </div>
+  <div class="mt-2">
+    <span data-quitar-sin-js>{{ logo.DELETE }} <label for="{{ logo.DELETE.id_for_label }}">Quitar logo</label></span>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-quitar-logo hidden>Quitar logo</button>
+  </div>
+</div>

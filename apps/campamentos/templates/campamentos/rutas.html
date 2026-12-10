@@ -1,0 +1,41 @@
+{% extends "gestion.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  {% include "campamentos/mapa_recursos.html" %}
+  <script defer src="{% static 'js/rutas-metricas.js' %}"></script>
+{% endblock %}
+
+{% block acciones_cabecera %}
+  {% if permisos_rutas.crear_rutas %}
+    <a class="btn btn-akela" href="{% url 'campamentos:ruta_nueva' %}">Nueva ruta</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido_gestion %}
+  <div class="campamentos-panel" data-campamentos
+       data-relieve-rutas="{% static 'campamentos/relieve-andalucia.png' %}">
+    <section class="card gestion-card campamentos-mapa-card" aria-label="{% if ruta_individual %}Mapa de la ruta{% else %}Mapa de rutas{% endif %}">
+      <div class="campamentos-mapa" data-mapa-campamentos="rutas"></div>
+      <p class="card-body mb-0 text-body-secondary" data-estado-mapa role="status" hidden></p>
+    </section>
+    <section class="card gestion-card" aria-label="{% if ruta_individual %}Datos de la ruta{% else %}Rutas registradas{% endif %}">
+      <div class="campamentos-listado">
+        {% for ruta in rutas %}
+          <article class="card-body border-bottom campamentos-ficha" id="ruta-{{ ruta.pk }}">
+            <h2 class="h6 mb-2">{% if ruta_individual %}Datos de la ruta{% else %}{{ ruta.nombre }}{% endif %}</h2>
+            {% if ruta.descripcion %}<p class="small text-body-secondary">{{ ruta.descripcion|linebreaksbr }}</p>{% endif %}
+            {% include "campamentos/metricas_ruta.html" %}
+            {% if not ruta_individual %}
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'campamentos:ruta_detalle' ruta.pk %}">Ver ficha</a>
+            {% endif %}
+          </article>
+        {% empty %}
+          <p class="card-body mb-0 text-body-secondary">Todavía no hay rutas registradas.</p>
+        {% endfor %}
+      </div>
+    </section>
+    {{ trazados|json_script:"trazados-rutas" }}
+  </div>
+  {% include "campamentos/fuente_relieve.html" %}
+{% endblock %}

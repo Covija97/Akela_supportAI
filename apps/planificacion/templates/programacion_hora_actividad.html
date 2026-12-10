@@ -1,0 +1,5 @@
+{% if ficha.hora %}
+  <time datetime="{{ ficha.hora|date:'Y-m-d\TH:i' }}">{{ ficha.hora|date:"H:i" }}{% if ficha.otro_dia %} · {{ ficha.hora|date:"d/m" }}{% endif %}</time>
+{% else %}
+  —
+{% endif %}

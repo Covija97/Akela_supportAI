@@ -1,0 +1,40 @@
+<div data-contenido-comentarios data-total-pendientes="{{ ficha.actividad.comentarios_pendientes|length }}">
+  {% if panel_comentarios %}
+    <p class="fw-semibold text-break mb-2">{{ ficha.actividad.nombre }}</p>
+  {% endif %}
+  {% if aviso_comentarios %}
+    <p class="small text-success mb-2" role="status">{{ aviso_comentarios }}</p>
+  {% endif %}
+  <ul class="list-unstyled mb-2">
+    {% for comentario in ficha.actividad.comentarios_pendientes %}
+      <li class="border-bottom py-2">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div class="d-flex flex-wrap align-items-baseline gap-2">
+            <strong class="text-break">{% if comentario.autor %}{{ comentario.autor.get_full_name|default:comentario.autor.username }}{% else %}Cuenta eliminada{% endif %}</strong>
+            <time class="small text-body-secondary" datetime="{{ comentario.creado|date:'c' }}">{{ comentario.creado|date:"d/m/Y H:i" }}</time>
+          </div>
+          {% if puede_resolver_comentarios %}
+            <form method="post" class="flex-shrink-0" data-resolver-comentario
+                  action="{% url 'planificacion:comentario_corregir' ficha.actividad.programacion_id ficha.actividad.pk comentario.pk %}{% if panel_comentarios %}?panel=1{% endif %}#actividad-{{ ficha.actividad.pk }}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-success" aria-label="Marcar comentario como corregido"
+                      title="Marcar como corregido">✓</button>
+            </form>
+          {% endif %}
+        </div>
+        <p class="mb-0 text-break">{{ comentario.texto|linebreaksbr }}</p>
+      </li>
+    {% empty %}
+      <li class="small text-body-secondary">No hay comentarios pendientes.</li>
+    {% endfor %}
+  </ul>
+  {% if ficha.form %}
+    <form method="post" class="mt-3"
+          action="{% url 'planificacion:actividad_comentar' ficha.actividad.programacion_id ficha.actividad.pk %}{% if panel_comentarios %}?panel=1{% endif %}#actividad-{{ ficha.actividad.pk }}">
+      {% csrf_token %}
+      {{ ficha.form.non_field_errors }}
+      {{ ficha.form.texto.as_field_group }}
+      <button type="submit" class="btn btn-sm btn-akela mt-2">Publicar comentario</button>
+    </form>
+  {% endif %}
+</div>

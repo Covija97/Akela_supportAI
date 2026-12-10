@@ -1,0 +1,5 @@
+{% extends "listado.html" %}
+
+{% block columnas %}<th scope="col">Objetivo</th>{% endblock %}
+{% block celdas %}<th scope="row">{{ registro.nombre }}</th>{% endblock %}
+{% block sin_resultados %}No se encontraron objetivos.{% endblock %}

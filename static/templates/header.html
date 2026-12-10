@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="{% static 'css/akela.css' %}">
+  <link rel="icon" href="{% static 'logos/logoAkela.svg' %}">
+  <title>{% if page_name %}{{ page_name }} · {% endif %}Akela</title>
+  {% block recursos_cabecera %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable salto-contenido" href="#contenido-principal">Saltar al contenido</a>
+  <header class="akela-cabecera">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container">
+        <a class="akela-marca cascadiaCode" href="{% url 'home' %}"{% if vista_actual == 'home' %} aria-current="page"{% endif %}>
+          <span class="akela-marca-logo" aria-hidden="true"></span>
+          Akela
+        </a>
+        {% if user.is_authenticated %}
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-akela"
+                  aria-controls="menu-akela" aria-expanded="false" aria-label="Abrir menú de navegación">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="menu-akela">
+            <ul class="navbar-nav nav-pills akela-secciones me-lg-auto">
+              {% for seccion in secciones_navegacion %}
+                <li class="nav-item dropdown">
+                  <button type="button" class="nav-link dropdown-toggle{% if seccion.activo %} active{% endif %}"
+                          data-bs-toggle="dropdown" aria-expanded="false">{{ seccion.titulo }}</button>
+                  <ul class="dropdown-menu">
+                    {% for enlace in seccion.enlaces %}
+                      <li>
+                        <a class="dropdown-item{% if enlace.activo %} active{% endif %}" href="{{ enlace.url }}"
+                           {% if enlace.actual %}aria-current="page"{% endif %}>{{ enlace.titulo }}</a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="akela-cuenta">
+              <a class="akela-perfil" href="{% url 'usuario:perfil' %}"
+                 {% if vista_actual == 'usuario:perfil' %}aria-current="page"{% endif %}>
+                <span class="text-truncate">{{ user.get_full_name|default:user.username }}</span>
+                <span class="visually-hidden">, ver perfil</span>
+              </a>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-invert">Salir</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="akela-main flex-grow-1" id="contenido-principal" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="akela-pie">
+    <div class="container">© {% now "Y" %} Akela</div>
+  </footer>
+</body>
+</html>

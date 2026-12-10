@@ -1,0 +1,39 @@
+{% extends "gestion.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  <script defer src="{% static 'js/encabezados.js' %}"></script>
+{% endblock %}
+
+{% block contenido_gestion %}
+  <form method="post" enctype="multipart/form-data" class="card gestion-card mx-auto encabezado-editor" data-editor-encabezado>
+    {% csrf_token %}
+    <div class="card-body p-3 p-md-4">
+      {{ form.non_field_errors }}
+      {{ form.nombre.as_field_group }}
+    </div>
+    <div class="card-body border-top p-3 p-md-4">
+      <h2 class="h5 mb-2">Vista previa</h2>
+      <div class="encabezado-logos encabezado-vista-previa mb-4" data-vista-previa aria-label="Vista previa del encabezado"></div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h5 mb-0">Logos</h2>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-agregar-logo hidden>Añadir logo</button>
+      </div>
+      <p class="form-text mb-3">Añade hasta {{ logos.max_num }} logos PNG, JPG o WebP de hasta 5 MB cada uno.</p>
+      {{ logos.management_form }}
+      {{ logos.non_form_errors }}
+      <div class="d-grid gap-2" data-lista-logos>
+        {% for logo in logos %}
+          {% include "encabezado_fila_logo.html" %}
+        {% endfor %}
+      </div>
+      <template data-plantilla-logo>
+        {% include "encabezado_fila_logo.html" with logo=logos.empty_form %}
+      </template>
+    </div>
+    <div class="card-body border-top p-3 p-md-4 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-akela">Guardar encabezado</button>
+      <a href="{% url 'grupo:encabezados' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

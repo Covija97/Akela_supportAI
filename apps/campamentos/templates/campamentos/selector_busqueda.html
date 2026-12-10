@@ -1,0 +1,13 @@
+{{ campo.label_tag }}
+<div class="campamentos-selector">
+  <button type="button" class="form-select text-start" aria-expanded="false"
+          aria-controls="{{ campo.auto_id }}_opciones" data-abrir-selector hidden>
+    Selecciona {{ campo.label|lower }}
+  </button>
+  <div class="campamentos-selector-opciones" id="{{ campo.auto_id }}_opciones">
+    <input type="search" class="form-control" aria-label="{{ texto_busqueda }}"
+           placeholder="{{ texto_busqueda }}" hidden>
+    {{ campo }}
+  </div>
+</div>
+{{ campo.errors }}

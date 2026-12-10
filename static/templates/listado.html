@@ -1,0 +1,74 @@
+{% extends "gestion.html" %}
+
+{% block acciones_cabecera %}
+  {% if url_create %}
+    <a class="btn btn-akela" href="{% url url_create %}">{{ texto_crear }}</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido_gestion %}
+  <div class="card gestion-card">
+    <div class="card-body border-bottom">
+      <form method="get" role="search" class="d-flex flex-wrap gap-2">
+        <label class="visually-hidden" for="buscar-registros">Buscar en {{ page_name|lower }}</label>
+        <input class="form-control gestion-busqueda" type="search" id="buscar-registros" name="q"
+               value="{{ consulta }}" placeholder="{{ texto_busqueda }}">
+        <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+        {% if consulta %}<a class="btn btn-link" href="{{ request.path }}">Limpiar</a>{% endif %}
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table gestion-tabla align-middle mb-0">
+        <thead>
+          <tr>
+            {% block columnas %}{% endblock %}
+            {% if url_detail or url_update or url_delete %}
+              <th scope="col" class="text-end">Acciones</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for registro in page_obj %}
+            <tr>
+              {% block celdas %}{% endblock %}
+              {% if url_detail or url_update or url_delete %}
+                <td class="text-end">
+                  <div class="d-flex flex-wrap justify-content-end gap-2">
+                  {% block acciones %}
+                    {% if url_detail %}
+                      <a class="btn btn-sm btn-outline-secondary" href="{% url url_detail registro.pk %}">{{ texto_detalle }}</a>
+                    {% endif %}
+                    {% if url_update %}
+                      <a class="btn btn-sm btn-outline-secondary" href="{% url url_update registro.pk %}"
+                         aria-label="Editar {{ registro }}">Editar</a>
+                    {% endif %}
+                    {% if url_delete %}
+                      <a class="btn btn-sm btn-outline-danger" href="{% url url_delete registro.pk %}"
+                         aria-label="Eliminar {{ registro }}">Eliminar</a>
+                    {% endif %}
+                  {% endblock %}
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="{% block total_columnas %}{% if url_detail or url_update or url_delete %}2{% else %}1{% endif %}{% endblock %}" class="text-center text-body-secondary py-4">
+                {% block sin_resultados %}No se encontraron registros.{% endblock %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="card-body border-top d-flex flex-wrap align-items-center gap-3" aria-label="Páginas de {{ page_name|lower }}">
+        {% if page_obj.has_previous %}<a href="?q={{ consulta|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?q={{ consulta|urlencode }}&amp;page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

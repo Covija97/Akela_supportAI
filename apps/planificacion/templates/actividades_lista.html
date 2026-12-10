@@ -1,0 +1,32 @@
+{% extends "listado.html" %}
+
+{% block columnas %}
+  <th scope="col">Actividad</th>
+  <th scope="col">Duración</th>
+  <th scope="col">Objetivos</th>
+{% endblock %}
+
+{% block celdas %}
+  <th scope="row">
+    <span class="d-block fw-semibold">{{ registro.nombre }}</span>
+    {% if registro.descripcion %}<small class="d-block text-body-secondary fw-normal">{{ registro.descripcion }}</small>{% endif %}
+    {% if registro.materiales %}
+      <small class="d-block text-body-secondary fw-normal mt-1">
+        <strong>Materiales</strong> {{ registro.materiales|truncatechars:90 }}
+      </small>
+    {% endif %}
+  </th>
+  <td class="text-nowrap">{{ registro.duracion }}</td>
+  <td>
+    <div class="d-flex flex-wrap gap-1">
+      {% for objetivo in registro.objetivo.all %}
+        <span class="badge rounded-pill bg-light text-dark border text-wrap">{{ objetivo }}</span>
+      {% empty %}
+        <span class="text-body-secondary">Sin objetivos</span>
+      {% endfor %}
+    </div>
+  </td>
+{% endblock %}
+
+{% block total_columnas %}{% if url_update %}4{% else %}3{% endif %}{% endblock %}
+{% block sin_resultados %}No se encontraron actividades.{% endblock %}

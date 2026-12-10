@@ -1,0 +1,19 @@
+{% extends "header.html" %}
+
+{% block content %}
+<section class="container py-4 py-lg-5 {% block ancho_gestion %}{% endblock %}">
+  {% for message in messages %}
+    <p class="alert alert-success" role="status">{{ message }}</p>
+  {% endfor %}
+
+  <div class="gestion-encabezado d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-0">{{ page_name }}</h1>
+      {% if subtitulo %}<p class="text-body-secondary mb-0 mt-1">{{ subtitulo }}</p>{% endif %}
+    </div>
+    {% block acciones_cabecera %}{% endblock %}
+  </div>
+
+  {% block contenido_gestion %}{% endblock %}
+</section>
+{% endblock %}

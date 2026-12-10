@@ -1,0 +1,79 @@
+{% extends "gestion.html" %}
+{% load i18n static %}
+
+{% block ancho_gestion %}documento-contenedor{% endblock %}
+
+{% block contenido_gestion %}
+  <div class="documento-editor" data-editor-programacion>
+  <form method="post" class="programacion-documento card gestion-card mx-auto" data-documento-programacion
+        {% if catalogo_disponible %}data-url-catalogo="{% url 'planificacion:buscar_actividades' %}"{% endif %}>
+    {% csrf_token %}
+    {% language 'es' %}
+      <div class="card-body documento-hoja p-3 p-md-4">
+        {{ form.non_field_errors }}
+        <section class="documento-seccion" aria-labelledby="documento-datos-titulo">
+          <h2 class="documento-titulo" id="documento-datos-titulo">Datos de la programación</h2>
+          <div class="documento-cabecera">
+            <div class="documento-datos">
+              <div>{{ form.grupo.as_field_group }}</div>
+              <div>{{ form.rama.as_field_group }}</div>
+              <div>{{ form.lugar.as_field_group }}</div>
+              <div>{{ form.n_educandos.as_field_group }}</div>
+              <div class="documento-asistentes">{{ form.responsables_asistentes.as_field_group }}</div>
+            </div>
+            <div class="documento-grupo">
+              <div class="documento-marco-logo">
+                <img data-logo-grupo hidden alt="" width="96" height="96">
+                <span data-logo-vacio>Sin logo</span>
+              </div>
+              <span class="documento-nombre-grupo" data-nombre-grupo>Grupo scout</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-4" data-actividades aria-labelledby="documento-actividades-titulo">
+          {{ form.dias_adicionales }}
+          {{ form.dias_adicionales.errors }}
+          {{ formset.management_form }}
+          {{ formset.non_form_errors }}
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h5 mb-0" id="documento-actividades-titulo">Programa de actividades</h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-agregar-dia>Añadir día</button>
+          </div>
+          <p class="form-text mb-3">Cada día empieza a su propia hora. Usa HH:MM:SS para las duraciones.</p>
+          <div class="d-grid gap-3" data-dias>
+            {% for dia in dias_documento %}
+              {% include "programacion_documento_dia.html" %}
+            {% endfor %}
+          </div>
+          <template data-plantilla-dia>
+            {% include "programacion_documento_dia.html" with plantilla=True %}
+          </template>
+          <template data-plantilla-actividad>
+            {% include "programacion_documento_fila.html" with actividad=formset.empty_form %}
+          </template>
+        </section>
+      </div>
+    {% endlanguage %}
+    <div class="card-body border-top px-3 px-md-4 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-akela">{% if object %}Guardar cambios{% else %}Crear programación{% endif %}</button>
+      <a href="{{ view.success_url }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+    {% if object.pk %}
+      <aside class="card gestion-card documento-panel-comentarios" id="panel-comentarios-programacion"
+             aria-labelledby="titulo-panel-comentarios" hidden>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0" id="titulo-panel-comentarios" tabindex="-1">Comentarios</h2>
+            <button type="button" class="btn-close" aria-label="Cerrar comentarios" data-cerrar-comentarios></button>
+          </div>
+          <p class="small mb-2" role="status" data-estado-comentarios hidden></p>
+          <div data-panel-contenido></div>
+        </div>
+      </aside>
+      <script defer src="{% static 'js/programacion-comentarios.js' %}"></script>
+    {% endif %}
+  </div>
+  <script defer src="{% static 'js/programacion-documento.js' %}"></script>
+{% endblock %}

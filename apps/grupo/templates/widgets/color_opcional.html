@@ -1,0 +1,9 @@
+<span class="selector-panoleta" data-color-opcional>
+  {% with color=widget.subwidgets.0 sin_color=widget.subwidgets.1 %}
+    {% include color.template_name with widget=color %}
+    <label>
+      {% include sin_color.template_name with widget=sin_color %}
+      Sin color
+    </label>
+  {% endwith %}
+</span>

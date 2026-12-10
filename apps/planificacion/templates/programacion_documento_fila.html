@@ -1,0 +1,45 @@
+<tr>
+  <td>
+    {% for campo in actividad.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
+    <span class="documento-posicion"></span>
+  </td>
+  <td class="text-nowrap">
+    <output data-hora-actividad>—</output>
+  </td>
+  <td>
+    <label class="visually-hidden" for="{{ actividad.duracion.id_for_label }}">Duración</label>
+    {{ actividad.duracion }}{{ actividad.duracion.errors }}
+  </td>
+  <td>
+    {{ actividad.non_field_errors }}
+    <label class="visually-hidden" for="{{ actividad.nombre.id_for_label }}">Nombre de la actividad</label>
+    {{ actividad.nombre }}{{ actividad.nombre.errors }}
+    <details class="documento-desarrollo"{% if actividad.description.errors or actividad.materiales.errors %} open{% endif %}>
+      <summary>Desarrollo y materiales</summary>
+      <div class="documento-detalle">
+        {{ actividad.description.as_field_group }}
+        {{ actividad.materiales.as_field_group }}
+      </div>
+    </details>
+    {% if actividad.instance.pk %}
+      <a class="small d-inline-block mt-1"
+         href="{% url 'planificacion:programacion_detalle' actividad.instance.programacion_id %}#actividad-{{ actividad.instance.pk }}"
+         data-ver-comentarios="{% url 'planificacion:actividad_comentar' actividad.instance.programacion_id actividad.instance.pk %}">
+        Comentarios
+        <span class="badge rounded-pill text-bg-warning{% if not actividad.comentarios_pendientes %} d-none{% endif %}"
+              data-contador-comentarios>{{ actividad.comentarios_pendientes }} pendiente{{ actividad.comentarios_pendientes|pluralize }}</span>
+      </a>
+    {% endif %}
+  </td>
+  <td>
+    <label class="visually-hidden" for="{{ actividad.encargado.id_for_label }}">Encargado</label>
+    {{ actividad.encargado }}{{ actividad.encargado.errors }}
+  </td>
+  <td class="text-center">
+    <span data-eliminar-sin-js>
+      {{ actividad.DELETE }}
+      <label for="{{ actividad.DELETE.id_for_label }}">Eliminar al guardar</label>
+    </span>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-eliminar-actividad hidden>Eliminar</button>
+  </td>
+</tr>

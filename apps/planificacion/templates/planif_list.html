@@ -1,0 +1,18 @@
+{% extends "listado.html" %}
+
+{% block columnas %}
+  <th scope="col">Fecha y hora</th>
+  <th scope="col">Grupo</th>
+  <th scope="col">Rama</th>
+  <th scope="col">Lugar</th>
+{% endblock %}
+
+{% block celdas %}
+  <th scope="row">{{ registro.fecha_hora|date:"d/m/Y H:i" }}</th>
+  <td>{{ registro.grupo }}</td>
+  <td>{{ registro.rama }}</td>
+  <td>{{ registro.lugar }}</td>
+{% endblock %}
+
+{% block total_columnas %}5{% endblock %}
+{% block sin_resultados %}No se encontraron programaciones.{% endblock %}

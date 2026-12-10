@@ -1,0 +1,42 @@
+{% extends "listado.html" %}
+
+{% block columnas %}
+  <th scope="col">Usuario</th>
+  <th scope="col">Grupo</th>
+  <th scope="col">Rol</th>
+  <th scope="col">Estado</th>
+{% endblock %}
+
+{% block celdas %}
+  <th scope="row">
+    <span class="d-block fw-semibold">{{ registro.username }}</span>
+    {% if registro.get_full_name %}<small class="d-block text-body-secondary fw-normal">{{ registro.get_full_name }}</small>{% endif %}
+    {% if registro.email %}<small class="d-block text-body-secondary fw-normal">{{ registro.email }}</small>{% endif %}
+  </th>
+  <td>
+    {% with grupo=registro.perfil.grupo %}
+      {% if grupo %}
+        {% with colores=grupo.colores_pastilla %}
+          {% if colores %}
+            <span class="badge rounded-pill pastilla-usuario" style="background-color: {{ colores.0 }}; color: {{ colores.1 }}">{{ grupo.nombre }}</span>
+          {% else %}
+            <span class="badge rounded-pill pastilla-usuario text-bg-secondary">{{ grupo.nombre }}</span>
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <span class="text-body-secondary">Sin asignar</span>
+      {% endif %}
+    {% endwith %}
+  </td>
+  <td>
+    {% if registro.is_superuser %}
+      <span class="badge rounded-pill pastilla-usuario text-bg-primary">Admin</span>
+    {% else %}
+      <span class="badge rounded-pill pastilla-usuario rol-{{ registro.perfil.rol|default:'responsable' }}">{{ registro.perfil.get_rol_display|default:"Responsable" }}</span>
+    {% endif %}
+  </td>
+  <td>{% if registro.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+{% endblock %}
+
+{% block total_columnas %}5{% endblock %}
+{% block sin_resultados %}No se encontraron usuarios.{% endblock %}
