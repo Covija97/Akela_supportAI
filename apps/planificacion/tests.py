@@ -64,6 +64,38 @@ class ProgramacionTests(TestCase):
             nueva.actividades.values_list('nombre', flat=True), ['Bienvenida', 'Juego']
         )
 
+    def test_calendario_muestra_los_dias_y_la_aprobacion_segun_permisos(self):
+        self.assertRedirects(self.client.post(self.nueva_url, {
+            **self.datos, 'dias_adicionales': json.dumps(['2027-01-02T11:30']),
+        }), self.lista_url)
+        registro = programacion.objects.get()
+        programacion.objects.create(
+            fecha_hora=registro.fecha_hora, grupo=self.otro_grupo,
+            rama=self.rama, lugar='Local ajeno', n_educandos=4, aprobada=True,
+        )
+        calendario = reverse('planificacion:calendario')
+        detalle = reverse('planificacion:programacion_detalle', args=[registro.pk])
+        aprobar = reverse('planificacion:programacion_aprobar', args=[registro.pk])
+        diciembre = self.client.get(calendario, {'mes': '2026-12'})
+        self.assertContains(diciembre, detalle)
+        self.assertNotContains(diciembre, 'Local ajeno')
+        self.assertNotContains(diciembre, 'calendario-programacion-aprobada')
+        self.assertEqual(self.client.post(aprobar, {'aprobada': '1'}).status_code, 403)
+
+        admin = get_user_model().objects.create_superuser(username='admin-calendario')
+        self.client.force_login(admin)
+        self.assertRedirects(self.client.post(aprobar, {'aprobada': '1'}), detalle)
+
+        self.client.force_login(self.usuario)
+        enero = self.client.get(calendario, {'mes': '2027-01'})
+        self.assertContains(enero, detalle)
+        self.assertContains(enero, '11:30')
+        self.assertContains(enero, 'Grupo propio · Tropa</span>', count=1)
+        self.assertContains(enero, 'style="--calendario-color-rama: #123456"', count=1)
+        self.assertNotContains(enero, 'Local · Grupo propio · Tropa')
+        self.assertContains(enero, '<span class="calendario-programacion-aprobada" aria-hidden="true">✓</span>',
+                            count=1, html=True)
+
     def test_comentarios_por_actividad_respetan_el_permiso_y_el_ambito(self):
         self.assertRedirects(self.client.post(self.nueva_url, self.datos), self.lista_url)
         principal = programacion.objects.get()

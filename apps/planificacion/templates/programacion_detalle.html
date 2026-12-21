@@ -5,6 +5,14 @@
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-secondary" href="{% url 'planificacion:programaciones' %}">Volver a programaciones</a>
     <a class="btn btn-outline-secondary" href="{% url 'planificacion:programacion_pdf_vista_previa' object.pk %}">Ver PDF</a>
+    {% if puede_aprobar %}
+      <form method="post" action="{% url 'planificacion:programacion_aprobar' object.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-success" type="submit" name="aprobada" value="{% if object.aprobada %}0{% else %}1{% endif %}">
+          {% if object.aprobada %}Retirar aprobación{% else %}Aprobar programación{% endif %}
+        </button>
+      </form>
+    {% endif %}
     {% if puede_editar %}
       <a class="btn btn-akela" href="{% url 'planificacion:programacion_editar' object.pk %}">Editar programación</a>
     {% endif %}
@@ -20,6 +28,7 @@
           <div>
             <h2 class="h4 mb-1 text-break" id="datos-programacion">{{ object.grupo }}</h2>
             <p class="mb-0 fw-semibold">{{ object.rama }}</p>
+            {% if object.aprobada %}<span class="badge text-bg-success mt-2">✓ Aprobada</span>{% endif %}
           </div>
           {% if object.grupo.logo_estatico %}
             <div class="documento-marco-logo">

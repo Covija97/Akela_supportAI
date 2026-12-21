@@ -238,3 +238,25 @@ actividadDocumentoFormSet = inlineformset_factory(
     extra=1,
     can_delete=True,
 )
+
+
+class DisenoPDFForm(forms.ModelForm):
+    titulo = forms.CharField(label='Título de la portada', max_length=100, widget=forms.Textarea(attrs={'rows': 1, 'class': 'pdf-editor-titulo pdf-editor-titulo-editable', 'data-pdf-titulo': ''}))
+    tamano_fuente = forms.IntegerField(label='Tamaño de letra (pt)', min_value=9, max_value=14, widget=forms.NumberInput(attrs={'type': 'range'}))
+    margen_lateral = forms.IntegerField(label='Margen lateral (mm)', min_value=10, max_value=30, widget=forms.NumberInput(attrs={'type': 'range'}))
+    margen_superior = forms.IntegerField(label='Margen superior (mm)', min_value=0, max_value=30, widget=forms.NumberInput(attrs={'type': 'range'}))
+    alto_encabezado = forms.IntegerField(label='Altura del encabezado (mm)', min_value=10, max_value=55, widget=forms.NumberInput(attrs={'type': 'range'}))
+    color_tablas = forms.CharField(
+        label='Color de las tablas', required=False, validators=[color_hexadecimal],
+        help_text='Puedes elegir un color o pegar su código hexadecimal.',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Color de la rama'}),
+
+    )
+
+    class Meta:
+        model = models.DisenoPDF
+        widgets = {'numerar_paginas': forms.CheckboxInput(attrs={'class': 'form-check-input'})}
+        fields = (
+            'titulo', 'tamano_fuente', 'margen_lateral', 'margen_superior',
+            'alto_encabezado', 'color_tablas', 'numerar_paginas',
+        )

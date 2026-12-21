@@ -7,7 +7,11 @@ urlpatterns = [
     # Main view
     path('', views.planificacion, name='planificacion'),
 
+    path('diseno-pdf/', views.diseno_pdf, name='diseno_pdf'),
+
     # programaciones views
+    path('calendario/', views.CalendarioProgramaciones.as_view(), name='calendario'),
+    path('programaciones/<int:pk>/aprobar/', views.AprobarProgramacion.as_view(), name='programacion_aprobar'),
     path('programaciones/', views.programaciones.as_view(), name='programaciones'),
     path('programaciones/nueva/', views.programacion_nueva.as_view(), name='programacion_nueva'),
     path('programaciones/<int:pk>/', views.ProgramacionDetalle.as_view(http_method_names=['get', 'head']),

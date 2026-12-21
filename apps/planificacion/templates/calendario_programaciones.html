@@ -1,0 +1,61 @@
+{% extends "gestion.html" %}
+{% load i18n %}
+
+{% block ancho_gestion %}calendario-vista{% endblock %}
+
+{% block acciones_cabecera %}
+  <a class="btn btn-outline-secondary" href="{% url 'planificacion:programaciones' %}">Ver listado</a>
+{% endblock %}
+
+{% block contenido_gestion %}
+{% language "es" %}
+  <div class="card gestion-card">
+    <div class="card-header calendario-cabecera d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h2 class="h5 mb-0 text-capitalize" id="mes-calendario">{{ mes|date:"F Y" }}</h2>
+      <nav class="d-flex flex-wrap gap-2" aria-label="Cambiar mes">
+        <a class="btn btn-sm btn-outline-secondary" href="?mes={{ anterior }}" aria-label="Mes anterior" title="Mes anterior"><span aria-hidden="true">←</span></a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'planificacion:calendario' %}">Hoy</a>
+        <a class="btn btn-sm btn-outline-secondary" href="?mes={{ siguiente }}" aria-label="Mes siguiente" title="Mes siguiente"><span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="mes-calendario">
+      <table class="table table-bordered calendario-programaciones mb-0" aria-labelledby="mes-calendario">
+        <thead>
+          <tr>
+            <th scope="col">Lunes</th><th scope="col">Martes</th><th scope="col">Miércoles</th>
+            <th scope="col">Jueves</th><th scope="col">Viernes</th><th scope="col">Sábado</th><th scope="col">Domingo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for semana in semanas %}
+            <tr>
+              {% for dia in semana %}
+                <td{% if dia.fecha.month != mes.month %} class="text-body-secondary bg-body-tertiary"{% elif dia.fecha == hoy %} class="calendario-hoy"{% endif %}>
+                  <time datetime="{{ dia.fecha|date:'Y-m-d' }}"{% if dia.fecha == hoy %} aria-current="date" class="badge text-bg-primary"{% endif %}>{{ dia.fecha.day }}</time>
+                  {% if dia.programaciones %}
+                    <ul class="list-unstyled mb-0 mt-1 d-grid calendario-reuniones">
+                      {% for inicio, registro, color in dia.programaciones %}
+                        <li>
+                          <a class="calendario-programacion"{% if color %} style="--calendario-color-rama: {{ color }}"{% endif %} href="{% url 'planificacion:programacion_detalle' registro.pk %}"
+                             title="{{ inicio|date:'H:i' }} · {{ registro.grupo }} · {{ registro.rama }}{% if registro.aprobada %} · Aprobada{% endif %}">
+                            <time datetime="{{ inicio|date:'c' }}">{{ inicio|date:"H:i" }}</time>
+                            <span class="calendario-programacion-datos">{{ registro.grupo }} · {{ registro.rama }}</span>
+                            {% if registro.aprobada %}
+                              <span class="calendario-programacion-aprobada" aria-hidden="true">✓</span>
+                              <span class="visually-hidden">Aprobada</span>
+                            {% endif %}
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endlanguage %}
+{% endblock %}

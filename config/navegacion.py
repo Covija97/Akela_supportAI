@@ -12,6 +12,7 @@ def navegacion(request):
     secciones = (
         ('planificacion', 'Planificación', (
             ('Programaciones', 'planificacion:programaciones', 'planificacion:programacion', permisos.ver_programaciones),
+            ('Calendario', 'planificacion:calendario', None, permisos.ver_programaciones),
             ('Actividades', 'planificacion:actividades', 'planificacion:actividad', permisos.ver_actividades),
             ('Objetivos', 'planificacion:objetivos', 'planificacion:objetivo', permisos.ver_objetivos),
         )),
@@ -21,10 +22,11 @@ def navegacion(request):
         )),
         ('grupos', 'Grupos', (
             ('Mi grupo', 'grupo:grupo', None, True),
-            ('Gestionar grupos', 'grupo:grupos', 'grupo:grupo_', administrador),
-            ('Encabezados PDF', 'grupo:encabezados', 'grupo:encabezado', administrador),
         )),
         ('administracion', 'Administración', (
+            ('Gestionar grupos', 'grupo:grupos', 'grupo:grupo_', administrador),
+            ('Encabezados PDF', 'grupo:encabezados', 'grupo:encabezado', administrador),
+            ('Diseño PDF', 'planificacion:diseno_pdf', None, administrador),
             ('Usuarios', 'usuario:usuarios', 'usuario:usuario', administrador),
             ('Roles y permisos', 'usuario:roles', 'usuario:roles', administrador),
         )),

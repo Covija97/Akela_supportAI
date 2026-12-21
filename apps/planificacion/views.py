@@ -1,4 +1,7 @@
+from calendar import Calendar
+from datetime import date, timedelta
 from io import BytesIO
+from types import SimpleNamespace
 
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
@@ -6,11 +9,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Prefetch, Q
-from django.http import FileResponse, HttpResponseRedirect, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import generic
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -80,6 +83,57 @@ class AmbitoProgramacionMixin:
         queryset = super().get_queryset()
         ambito = ambito_programaciones(self.request)
         return queryset.filter(**ambito) if ambito is not None else queryset.none()
+
+
+class CalendarioProgramaciones(AmbitoProgramacionMixin, PermisoPlanificacionMixin, generic.ListView):
+    recurso = 'programaciones'
+    template_name = 'calendario_programaciones.html'
+    queryset = models.programacion.objects.select_related('grupo', 'rama').order_by('fecha_hora', 'pk')
+
+    def get_queryset(self):
+        hoy = timezone.localdate()
+        mes = self.request.GET.get('mes')
+        try:
+            self.mes = date.fromisoformat(f'{mes}-01') if mes else hoy.replace(day=1)
+        except ValueError as exc:
+            raise Http404('Mes inválido.') from exc
+        if not 2 <= self.mes.year <= 9998:
+            raise Http404('Mes inválido.')
+        self.siguiente = (self.mes.replace(day=28) + timedelta(days=4)).replace(day=1)
+        return super().get_queryset().filter(fecha_hora__date__lt=self.siguiente).filter(
+            Q(fecha_hora__date__gte=self.mes) | ~Q(dias_adicionales=[]),
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        semanas = Calendar().monthdatescalendar(self.mes.year, self.mes.month)
+        eventos = {dia: [] for semana in semanas for dia in semana if dia.month == self.mes.month}
+        for registro in self.object_list:
+            inicio = timezone.localtime(registro.fecha_hora).replace(tzinfo=None)
+            color = registro.rama.color if color_hexadecimal.regex.fullmatch(registro.rama.color) else ''
+            otros_inicios = (parse_datetime(valor) for valor in registro.dias_adicionales)
+            for comienzo in (inicio, *otros_inicios):
+                if comienzo and comienzo.date() in eventos:
+                    eventos[comienzo.date()].append((comienzo, registro, color))
+
+        context.update(
+            page_name='Calendario',
+            mes=self.mes,
+            anterior=(self.mes - timedelta(days=1)).strftime('%Y-%m'),
+            siguiente=self.siguiente.strftime('%Y-%m'),
+            hoy=timezone.localdate(),
+            semanas=[
+                [
+                    {
+                        'fecha': dia,
+                        'programaciones': sorted(eventos.get(dia, ()), key=lambda evento: evento[0]),
+                    }
+                    for dia in semana
+                ]
+                for semana in semanas
+            ],
+        )
+        return context
 
 
 class programaciones(AmbitoProgramacionMixin, ListadoPlanificacion):
@@ -180,6 +234,7 @@ class ProgramacionDetalle(AmbitoProgramacionMixin, PermisoPlanificacionMixin, ge
             ultima_fecha=next((fecha for fecha in reversed(otros_inicios) if fecha), inicio),
             color_documento=color_rama if color_hexadecimal.regex.fullmatch(color_rama) else None,
             puede_editar=puede_editar,
+            puede_aprobar=puede_editar and self.request.user.is_superuser,
             puede_resolver_comentarios=puede_comentar,
         )
         return context
@@ -225,6 +280,68 @@ class ProgramacionDetalle(AmbitoProgramacionMixin, PermisoPlanificacionMixin, ge
         return redirect(f'{detalle}#actividad-{actividad.pk}')
 
 
+class AprobarProgramacion(ProgramacionDetalle):
+    http_method_names = ['post']
+    accion = 'editar'
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        registro = self.get_object()
+        estado = request.POST.get('aprobada')
+        if estado not in ('0', '1'):
+            return HttpResponseBadRequest('Estado de aprobación inválido.')
+        registro.aprobada = estado == '1'
+        registro.save(update_fields=['aprobada'])
+        return redirect('planificacion:programacion_detalle', pk=registro.pk)
+
+
+@require_http_methods(['GET', 'POST'])
+def diseno_pdf(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    diseno = models.DisenoPDF.objects.filter(pk=1).first() or models.DisenoPDF()
+    form = forms.DisenoPDFForm(request.POST if request.method == 'POST' else None, instance=diseno)
+    if request.method == 'POST' and form.is_valid():
+        if request.POST.get('accion') == 'previsualizar':
+            from PIL import Image, ImageDraw, ImageFont
+            from django.contrib.staticfiles import finders
+
+            from .pdf import generar_programacion_pdf
+
+            inicio = timezone.localtime().replace(hour=10, minute=0, second=0, microsecond=0)
+            ejemplo = models.programacion(
+                grupo=models.grupo(nombre='Grupo de ejemplo'), rama=models.rama(nombre='Lobatos'),
+                lugar='Local del grupo', n_educandos=12, responsables_asistentes=['Ana'],
+            )
+            actividad = SimpleNamespace(
+                nombre='Preparación de la salida', encargado='Ana',
+                description='Revisar el recorrido con el grupo.', materiales='Mapa y brújula',
+            )
+            dias = [{'numero': 1, 'inicio': inicio, 'fichas': [
+                {'actividad': actividad, 'hora': inicio, 'otro_dia': False},
+            ]}]
+            imagen = Image.new('RGB', (480, 160), '#253c4c')
+            fuente = ImageFont.truetype(finders.find('fonts/CascadiaCode.ttf'), size=25)
+            ImageDraw.Draw(imagen).text(
+                (240, 80), 'Encabezado de ejemplo', font=fuente, fill='white', anchor='mm',
+            )
+            archivo = BytesIO()
+            imagen.save(archivo, format='PNG')
+            datos_logo = archivo.getvalue()
+            logo = SimpleNamespace(imagen=SimpleNamespace(open=lambda modo: BytesIO(datos_logo)))
+            pdf = generar_programacion_pdf(
+                ejemplo, dias, inicio, inicio, '#D4A017', [logo], diseno=form.instance,
+            )
+            respuesta = FileResponse(BytesIO(pdf), filename='vista-previa.pdf', content_type='application/pdf')
+            respuesta['Cache-Control'] = 'private, no-store'
+            return respuesta
+        models.DisenoPDF.objects.update_or_create(pk=1, defaults=form.cleaned_data)
+        messages.success(request, 'Diseño PDF guardado.')
+        return redirect('planificacion:diseno_pdf')
+    return render(request, 'diseno_pdf.html', {'page_name': 'Diseño PDF', 'form': form})
+
+
 class ProgramacionPDF(ProgramacionDetalle):
     incluye_comentarios = False
     http_method_names = ['get', 'head']
@@ -241,6 +358,7 @@ class ProgramacionPDF(ProgramacionDetalle):
             self.object, contexto['dias_programacion'], contexto['primera_fecha'],
             contexto['ultima_fecha'], contexto['color_documento'],
             encabezado.logos.all() if encabezado else (),
+            diseno=models.DisenoPDF.objects.filter(pk=1).first(),
         )
         nombre_grupo = slugify(grupo.nombre) or 'grupo-scout'
         fecha = contexto['primera_fecha'].date().isoformat()

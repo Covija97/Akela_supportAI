@@ -1,0 +1,110 @@
+{% extends "gestion.html" %}
+{% load static %}
+
+{% block recursos_cabecera %}
+  <script defer src="{% static 'js/diseno-pdf.js' %}"></script>
+{% endblock %}
+
+{% block contenido_gestion %}
+  <form method="post" class="pdf-editor" data-editor-pdf rel="noopener">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <section class="card gestion-card pdf-editor-lienzo" aria-labelledby="pdf-lienzo-titulo">
+      <div class="card-header pdf-editor-barra">
+        <h2 class="h6 mb-0" id="pdf-lienzo-titulo">Vista previa A4</h2>
+        <div class="btn-group btn-group-sm pdf-editor-paginas" role="group" aria-label="Página de ejemplo">
+          <button type="button" class="btn btn-outline-secondary" data-pdf-pestana="portada" aria-controls="pdf-portada" aria-pressed="true">Portada</button>
+          <button type="button" class="btn btn-outline-secondary" data-pdf-pestana="horario" aria-controls="pdf-horario" aria-pressed="false">Horario</button>
+          <button type="button" class="btn btn-outline-secondary" data-pdf-pestana="actividad" aria-controls="pdf-actividad" aria-pressed="false">Actividad</button>
+        </div>
+      </div>
+      <div class="pdf-editor-mesa">
+        <div class="pdf-editor-papel">
+          <div class="pdf-editor-hoja">
+            <button type="button" class="pdf-editor-encabezado" data-pdf-enfocar="{{ form.alto_encabezado.id_for_label }}"
+                    aria-label="Ajustar altura del encabezado">Encabezado de ejemplo</button>
+            <div class="pdf-editor-contenido">
+              <section id="pdf-portada" data-pdf-pagina="portada" aria-label="Portada">
+                <label class="visually-hidden" for="{{ form.titulo.id_for_label }}">Título de la portada</label>
+                {{ form.titulo }}
+                {{ form.titulo.errors }}
+                <table class="pdf-editor-tabla" aria-label="Datos del grupo">
+                  <tbody>
+                    <tr><th scope="row">Grupo scout</th><td>Grupo de ejemplo</td><th scope="row">Ronda solar</th><td>2026/27</td></tr>
+                    <tr><th scope="row">Lugar</th><td>Local del grupo</td><th scope="row">Fecha</th><td>12/12/2026</td></tr>
+                    <tr><th scope="row">Rama</th><td>Lobatos</td><th scope="row">Educandos</th><td>12</td></tr>
+                    <tr><th colspan="4" scope="row">Responsables asistentes</th></tr>
+                    <tr><td colspan="4">Ana</td></tr>
+                  </tbody>
+                </table>
+              </section>
+              <section id="pdf-horario" data-pdf-pagina="horario" aria-label="Horario" hidden>
+                <h3 class="pdf-editor-titulo">Día 1 · sábado 12 de diciembre</h3>
+                <table class="pdf-editor-tabla" aria-label="Horario del día">
+                  <thead><tr><th scope="col">Hora</th><th scope="col">Actividad</th><th scope="col">Encargado</th></tr></thead>
+                  <tbody><tr><td>10:00</td><td>Preparación de la salida</td><td>Ana</td></tr></tbody>
+                </table>
+              </section>
+              <section id="pdf-actividad" data-pdf-pagina="actividad" aria-label="Ficha de actividad" hidden>
+                <table class="pdf-editor-tabla pdf-editor-ficha" aria-label="Ficha de ejemplo">
+                  <tbody>
+                    <tr><th scope="row">Nombre</th><td>Preparación de la salida</td><td>10:00</td></tr>
+                    <tr><th colspan="3" scope="row" class="text-center">Desarrollo</th></tr>
+                    <tr><td colspan="3">Revisar el recorrido con el grupo.</td></tr>
+                    <tr><th scope="row">Materiales</th><td colspan="2">Mapa y brújula</td></tr>
+                  </tbody>
+                </table>
+              </section>
+            </div>
+            <div class="pdf-editor-numero" data-pdf-numero>Página 1/3</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card gestion-card pdf-editor-panel" aria-labelledby="pdf-ajustes-titulo">
+      <div class="card-body">
+        <h2 class="h5 mb-3" id="pdf-ajustes-titulo">Ajustes del PDF</h2>
+        <p class="small text-body-secondary">Edita el título sobre la portada. El diseño guardado se aplica a todas las programaciones.</p>
+        <fieldset class="pdf-editor-controles">
+          <legend class="h6">Tamaño y márgenes</legend>
+          {% for campo in form %}
+            {% if campo.field.widget.input_type == 'range' %}
+              <div>
+                <div class="d-flex justify-content-between align-items-baseline gap-2">
+                  {{ campo.label_tag }}
+                  <output for="{{ campo.id_for_label }}" data-pdf-valor="{{ campo.name }}">{{ campo.value }}</output>
+                </div>
+                {{ campo }}
+                {{ campo.errors }}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </fieldset>
+        <fieldset class="pdf-editor-controles mt-4">
+          <legend class="h6">Color y numeración</legend>
+          <div>
+            {{ form.color_tablas.label_tag }}
+            <div class="pdf-editor-color">
+              <input type="color" value="#f6ecd1" aria-label="Elegir color de las tablas" data-pdf-color>
+              {{ form.color_tablas }}
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-pdf-color-rama>Usar color de la rama</button>
+            </div>
+            {% if form.color_tablas.help_text %}<p class="form-text mb-0" id="{{ form.color_tablas.id_for_label }}_helptext">{{ form.color_tablas.help_text }}</p>{% endif %}
+            {{ form.color_tablas.errors }}
+          </div>
+          <div class="form-check">
+            {{ form.numerar_paginas }}
+            {{ form.numerar_paginas.label_tag }}
+            {{ form.numerar_paginas.errors }}
+          </div>
+        </fieldset>
+      </div>
+      <div class="card-body border-top d-flex flex-wrap gap-2">
+        <button class="btn btn-akela" type="submit" name="accion" value="guardar">Guardar diseño</button>
+        <button class="btn btn-outline-secondary" type="submit" name="accion" value="previsualizar"
+                formtarget="_blank">Abrir PDF de prueba</button>
+      </div>
+    </section>
+  </form>
+{% endblock %}

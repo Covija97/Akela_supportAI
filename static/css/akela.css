@@ -1098,3 +1098,252 @@ html:has(.documento-editor) {
   outline: 2px solid var(--logo-inv);
   outline-offset: 2px;
 }
+
+.calendario-vista {
+  max-width: 94rem;
+}
+
+.calendario-cabecera {
+  background: #e7eef3;
+  color: var(--color2);
+}
+
+.calendario-programaciones thead th {
+  --bs-table-bg: #f1f5f8;
+  color: var(--color2);
+}
+
+.calendario-programaciones td:nth-last-child(-n + 2) {
+  --bs-table-bg: #fbf8f2;
+}
+
+.calendario-programaciones td.calendario-hoy {
+  --bs-table-bg: #e6f0fa;
+  box-shadow: inset 0 0 0 2px var(--logo-inv);
+}
+
+.calendario-programaciones {
+  min-width: 58rem;
+  table-layout: fixed;
+}
+
+.calendario-programaciones td {
+  height: 8.5rem;
+  padding: .5rem;
+  vertical-align: top;
+}
+
+.calendario-reuniones {
+  gap: .45rem;
+}
+
+.calendario-reuniones li {
+  min-width: 0;
+}
+
+.calendario-programacion {
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .35rem .45rem;
+  border-inline-start: .22rem solid var(--calendario-color-rama, var(--logo-inv));
+  border-radius: .4rem;
+  background: var(--color1);
+  background: color-mix(in srgb, var(--calendario-color-rama, var(--logo-inv)) 15%, white);
+  color: var(--color2);
+  font-size: .8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.calendario-programacion-datos {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendario-programacion-aprobada {
+  flex-shrink: 0;
+  color: #17653d;
+  font-weight: 700;
+}
+
+.calendario-programacion:hover {
+  text-decoration: underline;
+}
+
+.pdf-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pdf-editor-barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem 1rem;
+}
+
+.pdf-editor-paginas [aria-pressed="true"] {
+  background: var(--color2);
+  border-color: var(--color2);
+  color: white;
+}
+
+.pdf-editor-mesa {
+  padding: clamp(.65rem, 2.5vw, 1.5rem);
+  background: #e9e5dc;
+}
+
+.pdf-editor-papel {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.pdf-editor-hoja {
+  --pdf-mm: calc(100cqw / 210);
+  --pdf-fuente: 11;
+  --pdf-lateral: 20;
+  --pdf-superior: 15;
+  --pdf-alto-encabezado: 35;
+  --pdf-color-tablas: #f6ecd1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: calc(297 * var(--pdf-mm));
+  padding-block-start: calc(var(--pdf-superior) * var(--pdf-mm));
+  padding-block-end: calc(17 * var(--pdf-mm));
+  box-shadow: 0 .3rem 1.2rem #253c4c26;
+  background: white;
+  color: #141414;
+  font: calc(var(--pdf-fuente) * .3528 * var(--pdf-mm)) / 1.3 Calibri, Carlito, Arial, sans-serif;
+}
+
+.pdf-editor-encabezado {
+  align-self: center;
+  width: min(100%, calc(3 * var(--pdf-alto-encabezado) * var(--pdf-mm)));
+  height: calc(var(--pdf-alto-encabezado) * var(--pdf-mm));
+  padding: 0;
+  border: 0;
+  background: var(--color2);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pdf-editor-contenido {
+  margin: calc(4 * var(--pdf-mm)) calc(var(--pdf-lateral) * var(--pdf-mm)) 0;
+}
+
+.pdf-editor-titulo {
+  display: block;
+  width: 100%;
+  margin: 0 0 calc(2 * var(--pdf-mm));
+  font: inherit;
+  font-weight: 700;
+}
+
+.pdf-editor-titulo-editable {
+  field-sizing: content;
+  resize: vertical;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed #9b8061;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.pdf-editor-encabezado:focus-visible,
+.pdf-editor-titulo-editable:focus-visible {
+  outline: 2px solid var(--logo-inv);
+  outline-offset: 2px;
+}
+
+.pdf-editor-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pdf-editor-tabla :is(th, td) {
+  padding: calc(1.2 * var(--pdf-mm));
+  border: 1px solid #afafaf;
+  overflow-wrap: anywhere;
+}
+
+.pdf-editor-tabla th {
+  background-color: var(--pdf-color-tablas);
+}
+
+.pdf-editor-ficha th:first-child:not([colspan]) {
+  width: 17%;
+}
+
+.pdf-editor-ficha td:last-child:not([colspan]) {
+  width: 15%;
+  text-align: right;
+}
+
+.pdf-editor-numero {
+  position: absolute;
+  inset-inline-end: calc(var(--pdf-lateral) * var(--pdf-mm));
+  bottom: calc(9 * var(--pdf-mm));
+}
+
+.pdf-editor-controles label {
+  font-weight: 600;
+}
+
+.pdf-editor-controles input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-block: .2rem .65rem;
+  accent-color: var(--color4);
+}
+
+.pdf-editor-controles output {
+  min-width: 2.5ch;
+  color: var(--color3);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.pdf-editor-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .2rem;
+}
+
+.pdf-editor-color input[type="color"] {
+  width: 2.5rem;
+  height: 2.35rem;
+  padding: .15rem;
+  border: 1px solid #ae967c;
+  border-radius: .35rem;
+  background: white;
+  cursor: pointer;
+}
+
+.pdf-editor-color .form-control {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.pdf-editor-controles .form-check {
+  margin-top: 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .pdf-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

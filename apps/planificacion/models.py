@@ -30,6 +30,7 @@ class programacion(models.Model):
     rama = models.ForeignKey(rama, on_delete=models.CASCADE)
     lugar = models.CharField(max_length=128)
     n_educandos = models.IntegerField()
+    aprobada = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.grupo}_{self.rama}_{self.fecha_hora.strftime('%Y-%m-%d_%H%M')}"
@@ -61,3 +62,13 @@ class ComentarioActividad(models.Model):
     class Meta:
         ordering = ['creado', 'pk']
 
+
+
+class DisenoPDF(models.Model):
+    titulo = models.CharField(max_length=100, default='Programación')
+    tamano_fuente = models.PositiveSmallIntegerField('tamaño de letra', default=11)
+    margen_lateral = models.PositiveSmallIntegerField(default=20)
+    margen_superior = models.PositiveSmallIntegerField(default=15)
+    alto_encabezado = models.PositiveSmallIntegerField('altura del encabezado', default=35)
+    color_tablas = models.CharField(max_length=7, blank=True)
+    numerar_paginas = models.BooleanField('numerar páginas', default=True)
